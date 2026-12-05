@@ -5,12 +5,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.shilex.android.assistant.VoiceService
 import app.shilex.android.data.Settings
 import app.shilex.android.wake.WakeEngine
@@ -23,7 +24,12 @@ import app.shilex.android.wake.WakePhrase
 @Composable
 fun MicOffCard() {
     val context = LocalContext.current
-    var settings by remember { mutableStateOf(Settings(context)) }
+    var tick by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        tick++
+        onPauseOrDispose { }
+    }
+    val settings = remember(tick) { Settings(context) }
     if (!WakeEngine.available(context) || settings.handsFree || settings.wakeWord) return
     ActionConfirmationCard(
         title = "Microphone disabled",
@@ -38,7 +44,7 @@ fun MicOffCard() {
             onClick = {
                 settings.handsFree = true
                 VoiceService.start(context)
-                settings = Settings(context)
+                tick++
             },
             accentStart = JarvisColors.Cyan,
             accentEnd = JarvisColors.Mint,

@@ -54,9 +54,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.shilex.android.Branding
 import app.shilex.android.assistant.Phase
 import kotlin.math.PI
@@ -64,8 +67,7 @@ import kotlin.math.abs
 import kotlin.math.sin
 
 /**
- * Deep-space atmospheric backdrop with subtle radial cyan/violet illumination.
- * Zero heavy blur shaders so scrolling and orb animations stay smooth on all devices.
+ * Deep obsidian sci-fi backdrop with subtle cyan & neon violet atmospheric glows.
  */
 @Composable
 fun JarvisBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
@@ -76,32 +78,42 @@ fun JarvisBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScope.
                 Brush.verticalGradient(
                     colors = listOf(
                         JarvisColors.Background,
-                        JarvisColors.BackgroundSecondary,
+                        Color(0xFF070C1B),
                         JarvisColors.Background,
                     ),
                 ),
             ),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            // Top-center subtle cyan atmospheric aura
+            // Subtle upper-center cyan aura
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(JarvisColors.Cyan.copy(alpha = 0.08f), Color.Transparent),
-                    center = Offset(size.width * 0.5f, size.height * 0.16f),
+                    colors = listOf(JarvisColors.Cyan.copy(alpha = 0.09f), Color.Transparent),
+                    center = Offset(size.width * 0.5f, size.height * 0.28f),
                     radius = size.minDimension * 0.78f,
                 ),
                 radius = size.minDimension * 0.78f,
-                center = Offset(size.width * 0.5f, size.height * 0.16f),
+                center = Offset(size.width * 0.5f, size.height * 0.28f),
             )
-            // Lower-right faint violet nebula glow
+            // Soft violet ambient corner glow
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(JarvisColors.Violet.copy(alpha = 0.07f), Color.Transparent),
-                    center = Offset(size.width * 0.88f, size.height * 0.78f),
+                    colors = listOf(JarvisColors.Violet.copy(alpha = 0.10f), Color.Transparent),
+                    center = Offset(size.width * 0.85f, size.height * 0.65f),
                     radius = size.minDimension * 0.65f,
                 ),
                 radius = size.minDimension * 0.65f,
-                center = Offset(size.width * 0.88f, size.height * 0.78f),
+                center = Offset(size.width * 0.85f, size.height * 0.65f),
+            )
+            // Faint left electric-blue aura
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(JarvisColors.ElectricBlue.copy(alpha = 0.07f), Color.Transparent),
+                    center = Offset(size.width * 0.12f, size.height * 0.42f),
+                    radius = size.minDimension * 0.55f,
+                ),
+                radius = size.minDimension * 0.55f,
+                center = Offset(size.width * 0.12f, size.height * 0.42f),
             )
         }
         content()
@@ -109,37 +121,103 @@ fun JarvisBackdrop(modifier: Modifier = Modifier, content: @Composable BoxScope.
 }
 
 /**
- * Translucent dark-navy glass card with a subtle luminous top-edge holographic border.
+ * Metallic glowing JARVIS wordmark matching the showcase header typography.
+ */
+@Composable
+fun JarvisLogoText(
+    modifier: Modifier = Modifier,
+    fontSize: TextUnit = 21.sp,
+) {
+    Text(
+        text = Branding.ASSISTANT_NAME,
+        style = TextStyle(
+            fontSize = fontSize,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 4.5.sp,
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color(0xFFE0F7FF),
+                    JarvisColors.Cyan,
+                    Color(0xFFB4A7FF),
+                ),
+            ),
+        ),
+        modifier = modifier,
+    )
+}
+
+/**
+ * Glowing circular/rounded icon medallion used in Settings, Automations, Activity, and Quick Actions.
+ */
+@Composable
+fun GlowingIconBadge(
+    icon: ImageVector,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+    iconSize: Dp = 20.dp,
+    circular: Boolean = true,
+) {
+    val shape = if (circular) CircleShape else RoundedCornerShape(12.dp)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(tint.copy(alpha = 0.28f), tint.copy(alpha = 0.10f)),
+                ),
+            )
+            .border(1.dp, tint.copy(alpha = 0.48f), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
+    }
+}
+
+/**
+ * Translucent dark-navy glass card with neon cyan-to-violet border and optional directional accent glow wash.
  */
 @Composable
 fun HolographicCard(
     modifier: Modifier = Modifier,
     accentColor: Color = JarvisColors.Cyan,
-    borderAlpha: Float = 0.28f,
+    secondaryColor: Color = JarvisColors.Violet,
+    leftGlowColor: Color? = null,
+    borderAlpha: Float = 0.36f,
     cornerRadius: Dp = 20.dp,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
+    val bgBrush = if (leftGlowColor != null) {
+        Brush.horizontalGradient(
+            colors = listOf(
+                leftGlowColor.copy(alpha = 0.22f),
+                JarvisColors.CardSurface.copy(alpha = 0.90f),
+                secondaryColor.copy(alpha = 0.12f),
+            ),
+        )
+    } else {
+        Brush.linearGradient(
+            colors = listOf(
+                JarvisColors.CardSurface.copy(alpha = 0.90f),
+                JarvisColors.BackgroundSecondary.copy(alpha = 0.86f),
+            ),
+        )
+    }
     Column(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        JarvisColors.CardSurface.copy(alpha = 0.88f),
-                        JarvisColors.BackgroundSecondary.copy(alpha = 0.82f),
-                    ),
-                ),
-            )
+            .background(bgBrush)
             .border(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        accentColor.copy(alpha = borderAlpha),
-                        JarvisColors.Violet.copy(alpha = borderAlpha * 0.65f),
-                        JarvisColors.BorderSubtle,
+                        (leftGlowColor ?: accentColor).copy(alpha = borderAlpha),
+                        secondaryColor.copy(alpha = borderAlpha * 0.78f),
+                        accentColor.copy(alpha = borderAlpha * 0.45f),
                     ),
                 ),
                 shape = shape,
@@ -150,7 +228,7 @@ fun HolographicCard(
 }
 
 /**
- * Lighter glassmorphic panel for tiles, status strips, and inline action containers.
+ * Lighter glassmorphic panel for quick-action tiles, inline strips, and chips.
  */
 @Composable
 fun GlassPanel(
@@ -168,8 +246,8 @@ fun GlassPanel(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        JarvisColors.GlassElevated.copy(alpha = 0.72f),
-                        JarvisColors.CardSurfaceSolid.copy(alpha = 0.78f),
+                        accentColor.copy(alpha = 0.14f),
+                        JarvisColors.CardSurfaceSolid.copy(alpha = 0.86f),
                     ),
                 ),
             )
@@ -177,8 +255,8 @@ fun GlassPanel(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        accentColor.copy(alpha = 0.26f),
-                        JarvisColors.BorderSubtle,
+                        accentColor.copy(alpha = 0.50f),
+                        JarvisColors.Violet.copy(alpha = 0.24f),
                     ),
                 ),
                 shape = shape,
@@ -190,7 +268,7 @@ fun GlassPanel(
 }
 
 /**
- * Primary futuristic CTA button with neon cyan-to-electric-blue gradient fill.
+ * Primary futuristic CTA button with luminous cyan-to-electric-blue gradient fill.
  */
 @Composable
 fun NeonButton(
@@ -201,7 +279,7 @@ fun NeonButton(
     accentStart: Color = JarvisColors.Cyan,
     accentEnd: Color = JarvisColors.ElectricBlue,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(15.dp)
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -210,7 +288,7 @@ fun NeonButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
             disabledContainerColor = JarvisColors.CardSurfaceSolid,
-            contentColor = Color(0xFF04101B),
+            contentColor = Color(0xFF03101A),
             disabledContentColor = JarvisColors.TextTertiary,
         ),
         modifier = modifier.heightIn(min = 52.dp),
@@ -229,7 +307,7 @@ fun NeonButton(
                 )
                 .border(
                     width = 1.dp,
-                    color = if (enabled) JarvisColors.Cyan.copy(alpha = 0.65f) else JarvisColors.BorderSubtle,
+                    color = if (enabled) JarvisColors.Cyan.copy(alpha = 0.72f) else JarvisColors.BorderSubtle,
                     shape = shape,
                 )
                 .padding(horizontal = 20.dp, vertical = 14.dp),
@@ -243,7 +321,7 @@ fun NeonButton(
     }
 }
 
-/** Secondary outlined button with subtle glowing cyan border. */
+/** Secondary outlined button with subtle glowing border. */
 @Composable
 fun NeonOutlinedButton(
     text: String,
@@ -256,9 +334,9 @@ fun NeonOutlinedButton(
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = if (enabled) 0.45f else 0.18f)),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = if (enabled) 0.52f else 0.18f)),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = accentColor.copy(alpha = 0.08f),
+            containerColor = accentColor.copy(alpha = 0.10f),
             contentColor = accentColor,
             disabledContentColor = JarvisColors.TextTertiary,
         ),
@@ -269,33 +347,37 @@ fun NeonOutlinedButton(
 }
 
 /**
- * Futuristic uppercase section header with a glowing vertical cyan indicator bar.
+ * Futuristic uppercase section header with a glowing vertical gradient bar.
  */
 @Composable
 fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
     accentColor: Color = JarvisColors.Cyan,
+    icon: ImageVector? = null,
     trailing: @Composable (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth().padding(bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier
-                .width(3.dp)
-                .height(14.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(
-                    Brush.verticalGradient(listOf(accentColor, JarvisColors.Violet)),
-                ),
-        )
-        Spacer(Modifier.width(8.dp))
+        if (icon != null) {
+            GlowingIconBadge(icon = icon, tint = accentColor, size = 28.dp, iconSize = 15.dp)
+            Spacer(Modifier.width(9.dp))
+        } else {
+            Box(
+                Modifier
+                    .width(3.dp)
+                    .height(14.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Brush.verticalGradient(listOf(accentColor, JarvisColors.Violet))),
+            )
+            Spacer(Modifier.width(8.dp))
+        }
         Text(
             text = title.uppercase(),
             style = MaterialTheme.typography.titleSmall,
-            color = accentColor.copy(alpha = 0.92f),
+            color = accentColor.copy(alpha = 0.95f),
             modifier = Modifier.weight(1f),
         )
         trailing?.invoke()
@@ -326,26 +408,18 @@ fun StatusIndicator(
     Row(
         modifier
             .clip(RoundedCornerShape(50))
-            .background(color.copy(alpha = 0.12f))
-            .border(1.dp, color.copy(alpha = 0.34f), RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .background(JarvisColors.CardSurfaceSolid.copy(alpha = 0.88f))
+            .border(1.dp, color.copy(alpha = 0.42f), RoundedCornerShape(50))
+            .padding(horizontal = 11.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (dot) {
             Box(Modifier.size(8.dp), contentAlignment = Alignment.Center) {
                 if (pulsing) {
-                    Box(
-                        Modifier
-                            .size(8.dp)
-                            .background(color.copy(alpha = pulseAlpha * 0.4f), CircleShape),
-                    )
+                    Box(Modifier.size(8.dp).background(color.copy(alpha = pulseAlpha * 0.45f), CircleShape))
                 }
-                Box(
-                    Modifier
-                        .size(5.dp)
-                        .background(color.copy(alpha = pulseAlpha), CircleShape),
-                )
+                Box(Modifier.size(5.5.dp).background(color.copy(alpha = pulseAlpha), CircleShape))
             }
         }
         Text(
@@ -358,14 +432,14 @@ fun StatusIndicator(
 }
 
 /**
- * Lightweight audio-reactive waveform driven by the existing voice [level] (0..1) and [phase].
+ * Lightweight audio-reactive waveform driven by existing voice [level] (0..1) and [phase].
  */
 @Composable
 fun VoiceWaveform(
     phase: Phase,
     level: Float,
     modifier: Modifier = Modifier,
-    barCount: Int = 19,
+    barCount: Int = 21,
 ) {
     val smoothLevel by animateFloatAsState(
         targetValue = level.coerceIn(0f, 1f),
@@ -379,46 +453,46 @@ fun VoiceWaveform(
         rememberInfiniteTransition(label = "waveform").animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart),
+            animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
             label = "waveT",
         ).value
     }
 
-    Canvas(modifier.height(28.dp)) {
-        val spacing = 5.dp.toPx()
+    Canvas(modifier.height(26.dp)) {
+        val spacing = 4.5.dp.toPx()
         val totalSpacing = spacing * (barCount - 1)
-        val barWidth = ((size.width - totalSpacing) / barCount).coerceIn(2.5.dp.toPx(), 5.dp.toPx())
+        val barWidth = ((size.width - totalSpacing) / barCount).coerceIn(2.2.dp.toPx(), 4.dp.toPx())
         val contentWidth = barCount * barWidth + totalSpacing
         val startX = (size.width - contentWidth) / 2f
         val mid = (barCount - 1) / 2f
 
         for (i in 0 until barCount) {
             val distFromCenter = abs(i - mid) / mid.coerceAtLeast(1f)
-            val envelope = (1f - distFromCenter * 0.68f).coerceAtLeast(0.2f)
+            val envelope = (1f - distFromCenter * 0.72f).coerceAtLeast(0.16f)
             val amp = when (phase) {
-                Phase.Off -> 0.14f * envelope
+                Phase.Off -> (0.14f + 0.16f * sin(i * 0.9f).let(::abs)) * envelope
                 Phase.Connecting -> {
                     val wave = 0.5f + 0.5f * sin((t * 2f * PI.toFloat()) - i * 0.45f)
-                    (0.18f + 0.55f * wave) * envelope
+                    (0.18f + 0.58f * wave) * envelope
                 }
                 Phase.Listening -> {
                     val harmonic = 0.5f + 0.5f * sin((t * 4f * PI.toFloat()) + i * 0.7f)
-                    (0.18f + (0.28f + 0.65f * smoothLevel) * harmonic) * envelope
+                    (0.18f + (0.30f + 0.65f * smoothLevel) * harmonic) * envelope
                 }
                 Phase.Speaking -> {
                     val harmonic = 0.5f + 0.5f * sin((t * 6f * PI.toFloat()) - i * 0.62f)
-                    (0.25f + (0.48f + 0.35f * smoothLevel) * harmonic) * envelope
+                    (0.25f + (0.50f + 0.35f * smoothLevel) * harmonic) * envelope
                 }
-            }.coerceIn(0.12f, 1f)
+            }.coerceIn(0.10f, 1f)
 
             val barHeight = size.height * amp
             val x = startX + i * (barWidth + spacing)
             val y = (size.height - barHeight) / 2f
             val color = when {
-                !active -> JarvisColors.TextTertiary.copy(alpha = 0.45f)
-                phase == Phase.Connecting -> if (i % 2 == 0) JarvisColors.Violet else JarvisColors.Cyan
-                phase == Phase.Speaking -> if (distFromCenter < 0.35f) JarvisColors.Mint else JarvisColors.Cyan
-                else -> if (distFromCenter < 0.4f) JarvisColors.Cyan else JarvisColors.ElectricBlue
+                !active -> if (distFromCenter < 0.45f) JarvisColors.Cyan.copy(alpha = 0.36f) else JarvisColors.Violet.copy(alpha = 0.32f)
+                phase == Phase.Connecting -> if (i % 2 == 0) JarvisColors.PurpleBright else JarvisColors.Cyan
+                phase == Phase.Speaking -> if (distFromCenter < 0.4f) JarvisColors.Mint else JarvisColors.Cyan
+                else -> if (distFromCenter < 0.42f) JarvisColors.Cyan else JarvisColors.PurpleBright
             }
             drawRoundRect(
                 color = color,
@@ -430,66 +504,85 @@ fun VoiceWaveform(
     }
 }
 
-/** User chat bubble in the live conversation stream. */
+/**
+ * Vibrant neon purple-violet user chat bubble matching the showcase Chat view.
+ */
 @Composable
 fun UserMessageBubble(text: String, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-        val shape = RoundedCornerShape(topStart = 18.dp, topEnd = 6.dp, bottomStart = 18.dp, bottomEnd = 18.dp)
+        val shape = RoundedCornerShape(topStart = 20.dp, topEnd = 6.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
         Column(
             Modifier
-                .widthIn(max = 290.dp)
+                .widthIn(max = 286.dp)
                 .clip(shape)
                 .background(
                     Brush.linearGradient(
                         colors = listOf(
-                            JarvisColors.Cyan.copy(alpha = 0.24f),
-                            JarvisColors.ElectricBlue.copy(alpha = 0.28f),
+                            Color(0xFF6D28D9),
+                            Color(0xFF8B5CF6),
                         ),
                     ),
                 )
-                .border(1.dp, JarvisColors.Cyan.copy(alpha = 0.45f), shape)
+                .border(1.dp, Color(0x99C4B5FD), shape)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Text(
+                text = "You",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color(0xFFE9D8FD),
+                modifier = Modifier.padding(bottom = 2.dp),
+            )
+            Text(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
-                color = JarvisColors.TextPrimary,
+                color = Color.White,
             )
         }
     }
 }
 
-/** Assistant chat bubble in the live conversation stream. */
+/**
+ * Dark-glass assistant chat bubble with mini glowing Arc-Reactor JARVIS avatar matching the showcase.
+ */
 @Composable
 fun AssistantMessageBubble(text: String, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-        val shape = RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 18.dp)
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(
+            Modifier
+                .padding(top = 2.dp)
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(JarvisColors.Background)
+                .border(1.dp, JarvisColors.Cyan.copy(alpha = 0.65f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            JarvisOrb(Phase.Off, Modifier.size(26.dp), animateIdle = false)
+        }
+        val shape = RoundedCornerShape(topStart = 6.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
         Column(
             Modifier
-                .widthIn(max = 300.dp)
+                .widthIn(max = 286.dp)
                 .clip(shape)
-                .background(JarvisColors.CardSurface.copy(alpha = 0.92f))
+                .background(JarvisColors.CardSurface.copy(alpha = 0.94f))
                 .border(
                     width = 1.dp,
                     brush = Brush.linearGradient(
-                        listOf(JarvisColors.Violet.copy(alpha = 0.42f), JarvisColors.BorderSubtle),
+                        listOf(JarvisColors.Cyan.copy(alpha = 0.42f), JarvisColors.Violet.copy(alpha = 0.32f)),
                     ),
                     shape = shape,
                 )
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            Text(
+                text = Branding.ASSISTANT_NAME,
+                style = MaterialTheme.typography.labelSmall,
+                color = JarvisColors.Cyan,
                 modifier = Modifier.padding(bottom = 3.dp),
-            ) {
-                Box(Modifier.size(5.dp).background(JarvisColors.Mint, CircleShape))
-                Text(
-                    text = Branding.ASSISTANT_NAME,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = JarvisColors.Mint,
-                )
-            }
+            )
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
@@ -515,24 +608,16 @@ fun PermissionCard(
     HolographicCard(
         modifier = modifier,
         accentColor = accentColor,
-        borderAlpha = 0.48f,
+        leftGlowColor = accentColor,
+        borderAlpha = 0.52f,
         contentPadding = PaddingValues(16.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Box(
-                Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(accentColor.copy(alpha = 0.14f))
-                    .border(1.dp, accentColor.copy(alpha = 0.4f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(18.dp))
-            }
+            GlowingIconBadge(icon = icon, tint = accentColor, size = 38.dp, iconSize = 19.dp)
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = JarvisColors.TextPrimary)
                 Text(badge.uppercase(), style = MaterialTheme.typography.labelSmall, color = accentColor)
@@ -564,30 +649,21 @@ fun ActionConfirmationCard(
             .fillMaxWidth()
             .clip(shape)
             .background(
-                Brush.verticalGradient(
+                Brush.linearGradient(
                     listOf(
-                        accentColor.copy(alpha = 0.14f),
+                        accentColor.copy(alpha = 0.18f),
                         JarvisColors.CardSurfaceSolid.copy(alpha = 0.94f),
                     ),
                 ),
             )
-            .border(1.2.dp, accentColor.copy(alpha = 0.55f), shape)
+            .border(1.2.dp, accentColor.copy(alpha = 0.60f), shape)
             .padding(16.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(accentColor.copy(alpha = 0.18f))
-                    .border(1.dp, accentColor.copy(alpha = 0.5f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(18.dp))
-            }
+            GlowingIconBadge(icon = icon, tint = accentColor, size = 38.dp, iconSize = 19.dp)
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = JarvisColors.TextPrimary)
                 Text(badge.uppercase(), style = MaterialTheme.typography.labelSmall, color = accentColor)
@@ -636,7 +712,7 @@ fun GlassDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(
         modifier = modifier,
         thickness = 1.dp,
-        color = JarvisColors.BorderSubtle.copy(alpha = 0.5f),
+        color = JarvisColors.BorderSubtle.copy(alpha = 0.45f),
     )
 }
 
@@ -653,6 +729,41 @@ fun Section(title: String?, modifier: Modifier = Modifier, content: @Composable 
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
             content = content,
         )
+    }
+}
+
+/** A titled section card with a glowing left icon badge and subtle colored wash (for Settings & Automations). */
+@Composable
+fun IconSection(
+    title: String,
+    subtitle: String? = null,
+    icon: ImageVector,
+    accentColor: Color,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    HolographicCard(
+        modifier = modifier,
+        accentColor = accentColor,
+        leftGlowColor = accentColor,
+        borderAlpha = 0.40f,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            GlowingIconBadge(icon = icon, tint = accentColor, size = 38.dp, iconSize = 19.dp)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = JarvisColors.TextPrimary)
+                if (!subtitle.isNullOrEmpty()) {
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Muted)
+                }
+            }
+        }
+        GlassDivider()
+        content()
     }
 }
 
@@ -682,9 +793,9 @@ fun SwitchRow(title: String, detail: String, checked: Boolean, enabled: Boolean 
             enabled = enabled,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color(0xFF04101B),
-                checkedTrackColor = JarvisColors.Cyan,
-                checkedBorderColor = JarvisColors.Cyan,
+                checkedThumbColor = Color.White,
+                checkedTrackColor = JarvisColors.Violet,
+                checkedBorderColor = JarvisColors.Cyan.copy(alpha = 0.6f),
                 uncheckedThumbColor = JarvisColors.TextSecondary,
                 uncheckedTrackColor = JarvisColors.BackgroundSecondary,
                 uncheckedBorderColor = JarvisColors.BorderSubtle,
@@ -705,9 +816,8 @@ fun Pill(text: String, color: Color, modifier: Modifier = Modifier, dot: Boolean
     StatusIndicator(text = text, color = color, modifier = modifier, pulsing = false, dot = dot)
 }
 
-// --- Custom Vector Icons (no extra dependencies required) ---
+// --- Custom Vector Icons (zero extra dependencies) ---
 
-/** Material's microphone glyph (not in the core icon set). */
 val MicIcon: ImageVector by lazy {
     ImageVector.Builder("Mic", 24.dp, 24.dp, 24f, 24f).apply {
         path(fill = SolidColor(Color.Black)) {
@@ -734,7 +844,6 @@ val MicIcon: ImageVector by lazy {
     }.build()
 }
 
-/** Shield glyph for security, safety cards, and permission disclosures. */
 val ShieldIcon: ImageVector by lazy {
     ImageVector.Builder("Shield", 24.dp, 24.dp, 24f, 24f).apply {
         path(fill = SolidColor(Color.Black)) {
@@ -758,7 +867,6 @@ val ShieldIcon: ImageVector by lazy {
     }.build()
 }
 
-/** Muted microphone glyph for MicOffCard. */
 val MicOffIcon: ImageVector by lazy {
     ImageVector.Builder("MicOff", 24.dp, 24.dp, 24f, 24f).apply {
         path(fill = SolidColor(Color.Black)) {
@@ -799,7 +907,6 @@ val MicOffIcon: ImageVector by lazy {
     }.build()
 }
 
-/** Lightning bolt icon for quick actions & automations. */
 val BoltIcon: ImageVector by lazy {
     ImageVector.Builder("Bolt", 24.dp, 24.dp, 24f, 24f).apply {
         path(fill = SolidColor(Color.Black)) {
@@ -810,6 +917,240 @@ val BoltIcon: ImageVector by lazy {
             lineToRelative(9f, -12f)
             horizontalLineToRelative(-7f)
             lineToRelative(1f, -8f)
+            close()
+        }
+    }.build()
+}
+
+val SparkleIcon: ImageVector by lazy {
+    ImageVector.Builder("Sparkle", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(12f, 2f)
+            lineTo(14.4f, 9.6f)
+            lineTo(22f, 12f)
+            lineTo(14.4f, 14.4f)
+            lineTo(12f, 22f)
+            lineTo(9.6f, 14.4f)
+            lineTo(2f, 12f)
+            lineTo(9.6f, 9.6f)
+            close()
+        }
+    }.build()
+}
+
+val SunIcon: ImageVector by lazy {
+    ImageVector.Builder("Sun", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(12f, 7f)
+            curveToRelative(-2.76f, 0f, -5f, 2.24f, -5f, 5f)
+            reflectiveCurveToRelative(2.24f, 5f, 5f, 5f)
+            reflectiveCurveToRelative(5f, -2.24f, 5f, -5f)
+            reflectiveCurveToRelative(-2.24f, -5f, -5f, -5f)
+            close()
+            moveTo(11f, 1f)
+            horizontalLineToRelative(2f)
+            verticalLineToRelative(3f)
+            horizontalLineToRelative(-2f)
+            close()
+            moveTo(11f, 20f)
+            horizontalLineToRelative(2f)
+            verticalLineToRelative(3f)
+            horizontalLineToRelative(-2f)
+            close()
+            moveTo(1f, 11f)
+            horizontalLineToRelative(3f)
+            verticalLineToRelative(2f)
+            horizontalLineTo(1f)
+            close()
+            moveTo(20f, 11f)
+            horizontalLineToRelative(3f)
+            verticalLineToRelative(2f)
+            horizontalLineToRelative(-3f)
+            close()
+        }
+    }.build()
+}
+
+val GlobeIcon: ImageVector by lazy {
+    ImageVector.Builder("Globe", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(12f, 2f)
+            curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f)
+            reflectiveCurveToRelative(4.48f, 10f, 10f, 10f)
+            reflectiveCurveToRelative(10f, -4.48f, 10f, -10f)
+            reflectiveCurveTo(17.52f, 2f, 12f, 2f)
+            close()
+            moveTo(11f, 19.93f)
+            curveTo(7.05f, 19.44f, 4f, 16.08f, 4f, 12f)
+            curveToRelative(0f, -0.62f, 0.08f, -1.21f, 0.21f, -1.79f)
+            lineTo(9f, 15f)
+            verticalLineToRelative(1f)
+            curveToRelative(0f, 1.1f, 0.9f, 2f, 2f, 2f)
+            verticalLineToRelative(1.93f)
+            close()
+            moveTo(17.9f, 17.39f)
+            curveToRelative(-0.26f, -0.81f, -1f, -1.39f, -1.9f, -1.39f)
+            horizontalLineToRelative(-1f)
+            verticalLineToRelative(-3f)
+            curveToRelative(0f, -0.55f, -0.45f, -1f, -1f, -1f)
+            horizontalLineTo(8f)
+            verticalLineToRelative(-2f)
+            horizontalLineToRelative(2f)
+            curveToRelative(0.55f, 0f, 1f, -0.45f, 1f, -1f)
+            verticalLineTo(7f)
+            horizontalLineToRelative(2f)
+            curveToRelative(1.1f, 0f, 2f, -0.9f, 2f, -2f)
+            verticalLineToRelative(-0.41f)
+            curveTo(17.93f, 5.77f, 20f, 8.65f, 20f, 12f)
+            curveToRelative(0f, 2.08f, -0.8f, 3.97f, -2.1f, 5.39f)
+            close()
+        }
+    }.build()
+}
+
+val ClockIcon: ImageVector by lazy {
+    ImageVector.Builder("Clock", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(12f, 2f)
+            curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f)
+            reflectiveCurveToRelative(4.48f, 10f, 10f, 10f)
+            reflectiveCurveToRelative(10f, -4.48f, 10f, -10f)
+            reflectiveCurveTo(17.52f, 2f, 12f, 2f)
+            close()
+            moveTo(12f, 20f)
+            curveToRelative(-4.41f, 0f, -8f, -3.59f, -8f, -8f)
+            reflectiveCurveToRelative(3.59f, -8f, 8f, -8f)
+            reflectiveCurveToRelative(8f, 3.59f, 8f, 8f)
+            reflectiveCurveToRelative(-3.59f, 8f, -8f, 8f)
+            close()
+            moveTo(12.5f, 7f)
+            horizontalLineTo(11f)
+            verticalLineToRelative(6f)
+            lineToRelative(5.25f, 3.15f)
+            lineToRelative(0.75f, -1.23f)
+            lineToRelative(-4.5f, -2.67f)
+            close()
+        }
+    }.build()
+}
+
+val BatteryIcon: ImageVector by lazy {
+    ImageVector.Builder("Battery", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(15.67f, 4f)
+            horizontalLineTo(14f)
+            verticalLineTo(2f)
+            horizontalLineToRelative(-4f)
+            verticalLineToRelative(2f)
+            horizontalLineTo(8.33f)
+            curveTo(7.6f, 4f, 7f, 4.6f, 7f, 5.33f)
+            verticalLineToRelative(15.33f)
+            curveTo(7f, 21.4f, 7.6f, 22f, 8.33f, 22f)
+            horizontalLineToRelative(7.33f)
+            curveTo(16.4f, 22f, 17f, 21.4f, 17f, 20.67f)
+            verticalLineTo(5.33f)
+            curveTo(17f, 4.6f, 16.4f, 4f, 15.67f, 4f)
+            close()
+        }
+    }.build()
+}
+
+val PauseIcon: ImageVector by lazy {
+    ImageVector.Builder("Pause", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(6f, 19f)
+            horizontalLineToRelative(4f)
+            verticalLineTo(5f)
+            horizontalLineTo(6f)
+            verticalLineToRelative(14f)
+            close()
+            moveTo(14f, 5f)
+            verticalLineToRelative(14f)
+            horizontalLineToRelative(4f)
+            verticalLineTo(5f)
+            horizontalLineToRelative(-4f)
+            close()
+        }
+    }.build()
+}
+
+val BellIcon: ImageVector by lazy {
+    ImageVector.Builder("Bell", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(12f, 22f)
+            curveToRelative(1.1f, 0f, 2f, -0.9f, 2f, -2f)
+            horizontalLineToRelative(-4f)
+            curveToRelative(0f, 1.1f, 0.9f, 2f, 2f, 2f)
+            close()
+            moveTo(18f, 16f)
+            verticalLineToRelative(-5f)
+            curveToRelative(0f, -3.07f, -1.63f, -5.64f, -4.5f, -6.32f)
+            verticalLineTo(4f)
+            curveToRelative(0f, -0.83f, -0.67f, -1.5f, -1.5f, -1.5f)
+            reflectiveCurveToRelative(-1.5f, 0.67f, -1.5f, 1.5f)
+            verticalLineToRelative(0.68f)
+            curveTo(7.64f, 5.36f, 6f, 7.92f, 6f, 11f)
+            verticalLineToRelative(5f)
+            lineToRelative(-2f, 2f)
+            verticalLineToRelative(1f)
+            horizontalLineToRelative(16f)
+            verticalLineToRelative(-1f)
+            lineToRelative(-2f, -2f)
+            close()
+        }
+    }.build()
+}
+
+val SlidersIcon: ImageVector by lazy {
+    ImageVector.Builder("Sliders", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(3f, 17f)
+            verticalLineToRelative(2f)
+            horizontalLineToRelative(6f)
+            verticalLineToRelative(-2f)
+            horizontalLineTo(3f)
+            close()
+            moveTo(3f, 5f)
+            verticalLineToRelative(2f)
+            horizontalLineToRelative(10f)
+            verticalLineTo(5f)
+            horizontalLineTo(3f)
+            close()
+            moveTo(13f, 21f)
+            verticalLineToRelative(-2f)
+            horizontalLineToRelative(8f)
+            verticalLineToRelative(-2f)
+            horizontalLineToRelative(-8f)
+            verticalLineToRelative(-2f)
+            horizontalLineToRelative(-2f)
+            verticalLineToRelative(6f)
+            horizontalLineToRelative(2f)
+            close()
+            moveTo(7f, 9f)
+            verticalLineToRelative(2f)
+            horizontalLineTo(3f)
+            verticalLineToRelative(2f)
+            horizontalLineToRelative(4f)
+            verticalLineToRelative(2f)
+            horizontalLineToRelative(2f)
+            verticalLineTo(9f)
+            horizontalLineTo(7f)
+            close()
+            moveTo(21f, 13f)
+            verticalLineToRelative(-2f)
+            horizontalLineTo(11f)
+            verticalLineToRelative(2f)
+            horizontalLineToRelative(10f)
+            close()
+            moveTo(15f, 9f)
+            horizontalLineToRelative(2f)
+            verticalLineTo(7f)
+            horizontalLineToRelative(4f)
+            verticalLineTo(5f)
+            horizontalLineToRelative(-4f)
+            verticalLineTo(3f)
+            horizontalLineToRelative(-2f)
+            verticalLineToRelative(6f)
             close()
         }
     }.build()

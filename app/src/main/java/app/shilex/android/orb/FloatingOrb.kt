@@ -81,20 +81,24 @@ object FloatingOrb {
             ShilexTheme {
                 val ringColor = when (state.phase) {
                     Phase.Speaking -> JarvisColors.Mint
-                    Phase.Connecting -> JarvisColors.Violet
+                    Phase.Connecting -> JarvisColors.PurpleBright
                     Phase.Listening -> JarvisColors.Cyan
-                    Phase.Off -> JarvisColors.Cyan.copy(alpha = 0.55f)
+                    Phase.Off -> JarvisColors.Cyan.copy(alpha = 0.78f)
                 }
                 Box(
                     Modifier
                         .fillMaxSize()
                         .padding(2.dp)
                         .clip(CircleShape)
-                        .background(JarvisColors.Background.copy(alpha = 0.72f))
+                        .background(
+                            Brush.radialGradient(
+                                listOf(JarvisColors.Background.copy(alpha = 0.92f), JarvisColors.Background.copy(alpha = 0.65f)),
+                            ),
+                        )
                         .border(
-                            width = 1.4.dp,
+                            width = 1.6.dp,
                             brush = Brush.linearGradient(
-                                listOf(ringColor, JarvisColors.Violet.copy(alpha = 0.7f)),
+                                listOf(ringColor, JarvisColors.PurpleBright.copy(alpha = 0.8f)),
                             ),
                             shape = CircleShape,
                         )

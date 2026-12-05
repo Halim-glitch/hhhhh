@@ -23,7 +23,7 @@ import app.shilex.android.assistant.Languages
 @Composable
 fun LanguageRow(current: String, onChange: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    var value by remember { mutableStateOf(current) }
+    var value by remember(current) { mutableStateOf(current) }
     InfoRow(
         "Reply language",
         "Auto replies in the language you speak. Spoken \"yes, send it\" works in English and Hindi; in other languages tap Send. Applies to the next conversation.",

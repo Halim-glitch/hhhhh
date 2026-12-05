@@ -2,6 +2,7 @@ package app.shilex.android.ui
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,12 +13,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.shilex.android.task.Risk
@@ -33,13 +37,33 @@ fun TaskCard(task: Task, modifier: Modifier = Modifier) {
         task.state == TaskState.WaitingForYou
     val borderAccent = if (safetySensitive) JarvisColors.Amber else color
 
+    val totalSteps = task.steps.size.coerceAtLeast(1)
+    val doneSteps = task.steps.count { it.done == true }
+    val progress = when (task.state) {
+        TaskState.Completed -> 1f
+        TaskState.Failed -> (doneSteps.toFloat() / totalSteps).coerceIn(0.15f, 1f)
+        else -> ((doneSteps + 0.35f) / totalSteps).coerceIn(0.12f, 0.95f)
+    }
+
     HolographicCard(
         modifier = modifier.animateContentSize(),
         accentColor = borderAccent,
-        borderAlpha = if (safetySensitive) 0.52f else 0.34f,
-        contentPadding = PaddingValues(16.dp),
+        leftGlowColor = borderAccent,
+        borderAlpha = if (safetySensitive) 0.56f else 0.42f,
+        contentPadding = PaddingValues(14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            GlowingIconBadge(
+                icon = if (safetySensitive) ShieldIcon else BoltIcon,
+                tint = borderAccent,
+                size = 34.dp,
+                iconSize = 17.dp,
+                circular = false,
+            )
             Text(
                 task.title,
                 style = MaterialTheme.typography.titleMedium,
@@ -50,7 +74,6 @@ fun TaskCard(task: Task, modifier: Modifier = Modifier) {
                 StatusIndicator(
                     text = if (task.risk == Risk.Financial) "Payment: you" else "Needs you",
                     color = JarvisColors.Amber,
-                    modifier = Modifier.padding(end = 6.dp),
                     dot = false,
                 )
             }
@@ -60,6 +83,33 @@ fun TaskCard(task: Task, modifier: Modifier = Modifier) {
                 pulsing = task.state == TaskState.Executing || task.state == TaskState.AwaitingConfirmation || task.state == TaskState.WaitingForYou,
             )
         }
+
+        // Neon horizontal progress bar matching showcase embedded action card
+        Spacer(Modifier.height(10.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(JarvisColors.BackgroundSecondary),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(progress)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            if (task.state == TaskState.Failed) {
+                                listOf(JarvisColors.Coral, JarvisColors.Amber)
+                            } else {
+                                listOf(JarvisColors.Cyan, JarvisColors.Mint)
+                            },
+                        ),
+                    ),
+            )
+        }
+
         if (task.steps.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             task.steps.forEachIndexed { i, step ->
@@ -71,7 +121,11 @@ fun TaskCard(task: Task, modifier: Modifier = Modifier) {
                     Text(
                         "${i + 1}. ${step.label}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (step.done == false) JarvisColors.Coral else JarvisColors.TextPrimary,
+                        color = when (step.done) {
+                            false -> JarvisColors.Coral
+                            true -> JarvisColors.Mint
+                            null -> JarvisColors.TextPrimary
+                        },
                         modifier = Modifier.padding(start = 10.dp),
                     )
                 }
@@ -79,7 +133,16 @@ fun TaskCard(task: Task, modifier: Modifier = Modifier) {
         }
         if (task.detail.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Text(task.detail, style = MaterialTheme.typography.bodySmall, color = Muted)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(JarvisColors.Background.copy(alpha = 0.55f))
+                    .border(1.dp, borderAccent.copy(alpha = 0.28f), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+            ) {
+                Text(task.detail, style = MaterialTheme.typography.bodySmall, color = JarvisColors.TextSecondary)
+            }
         }
     }
 }
@@ -102,6 +165,6 @@ private fun stateLabel(state: TaskState): Pair<String, Color> = when (state) {
     TaskState.AwaitingConfirmation -> "Awaiting your OK" to JarvisColors.Amber
     TaskState.Executing -> "Working" to JarvisColors.Cyan
     TaskState.WaitingForYou -> "Your turn" to JarvisColors.Amber
-    TaskState.Completed -> "Done" to JarvisColors.Mint
+    TaskState.Completed -> "✓ Done" to JarvisColors.Mint
     TaskState.Failed -> "Didn't work" to JarvisColors.Coral
 }

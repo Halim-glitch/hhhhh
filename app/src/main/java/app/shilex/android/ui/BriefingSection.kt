@@ -40,7 +40,12 @@ fun BriefingSection() {
         access = NotificationWatch.allowed(context)
         onPauseOrDispose { }
     }
-    Section("Notification briefing") {
+    IconSection(
+        title = "Notification Briefing",
+        subtitle = "On-device notification summaries",
+        icon = SunIcon,
+        accentColor = JarvisColors.Amber,
+    ) {
         SwitchRow(
             "Notification briefing",
             "Say \"summarize my notifications\" or \"WhatsApp ka summary batao\": JARVIS reads, on this phone, the sender, " +

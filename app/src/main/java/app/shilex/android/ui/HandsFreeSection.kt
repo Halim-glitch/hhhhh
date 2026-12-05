@@ -18,10 +18,15 @@ import app.shilex.android.wake.WakePhrase
 @Composable
 fun HandsFreeSection(assistant: AssistantViewModel, wakeOn: Boolean) {
     val context = LocalContext.current
-    Section("Hands-Free Mode") {
+    IconSection(
+        title = "Hands-Free Mode",
+        subtitle = "\"${WakePhrase.PHRASE}\" always listening & voice control",
+        icon = MicIcon,
+        accentColor = JarvisColors.Violet,
+    ) {
         if (!assistant.wakeWordAvailable) {
             InfoRow("Not in this build", "The wake word needs the offline speech model, which this build doesn't have.")
-            return@Section
+            return@IconSection
         }
         var handsFree by remember { mutableStateOf(assistant.handsFree) }
         SwitchRow(

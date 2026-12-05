@@ -36,7 +36,12 @@ fun SupportSection() {
     // GitHub APK only: Play doesn't allow pointing to payments outside Google Play billing.
     if (Support.UPI_ID.isBlank() || app.shilex.android.store.Store.ADS) return
     val context = LocalContext.current
-    Section("Support ${Branding.ASSISTANT_NAME}") {
+    IconSection(
+        title = "Support ${Branding.ASSISTANT_NAME}",
+        subtitle = "Optional community support via UPI",
+        icon = SparkleIcon,
+        accentColor = JarvisColors.Mint,
+    ) {
         InfoRow(
             "Free, open source, no ads, no tracking",
             "If ${Branding.ASSISTANT_NAME} helps you, you can support its development by UPI. Any amount, totally optional.",

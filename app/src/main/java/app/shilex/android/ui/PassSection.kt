@@ -31,7 +31,12 @@ fun PassSection(assistant: AssistantViewModel) {
             Store.refresh(context)
             onPauseOrDispose { }
         }
-        Section("Subscription & Ad-Free Pass") {
+        IconSection(
+            title = "Subscription & Ad-Free Pass",
+            subtitle = "Remove ads while keeping accessibility free",
+            icon = SparkleIcon,
+            accentColor = JarvisColors.Amber,
+        ) {
             InfoRow(
                 "Ad-free pass",
                 message ?: pass.status.ifEmpty {
@@ -62,7 +67,12 @@ fun PassSection(assistant: AssistantViewModel) {
             }
         }
     }
-    Section("Usage statistics") {
+    IconSection(
+        title = "Usage Statistics",
+        subtitle = "Optional anonymous reliability counts",
+        icon = SlidersIcon,
+        accentColor = JarvisColors.Violet,
+    ) {
         var consent by remember { mutableStateOf(assistant.analyticsConsent) }
         SwitchRow(
             "Share anonymous usage counts",

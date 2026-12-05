@@ -28,7 +28,12 @@ fun LockScreenSection() {
     fun canCall() = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
     var calls by remember { mutableStateOf(canCall()) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { calls = it }
-    Section("Lock screen") {
+    IconSection(
+        title = "Lock Screen",
+        subtitle = "Safe requests & confirmed calls while locked",
+        icon = ShieldIcon,
+        accentColor = JarvisColors.ElectricBlue,
+    ) {
         SwitchRow(
             "Use ${Branding.ASSISTANT_NAME} on the lock screen",
             "Anyone near the phone can then ask the time, weather, battery, flashlight, volume, music, " +

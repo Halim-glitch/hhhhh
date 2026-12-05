@@ -140,7 +140,7 @@ fun VoiceSetupRow(
     onSave: (List<FloatArray>) -> Unit,
     onForget: () -> Unit,
 ) {
-    var hasVoice by remember { mutableStateOf(saved) }
+    var hasVoice by remember(saved) { mutableStateOf(saved) }
     var open by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(

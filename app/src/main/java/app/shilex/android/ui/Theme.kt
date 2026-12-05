@@ -14,44 +14,45 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * JARVIS futuristic holographic color tokens.
- * Palette: deep space obsidian-navy surfaces with neon cyan, electric blue, violet, and mint accents.
+ * JARVIS neon holographic color tokens matching the dark 3D sci-fi showcase.
  */
 object JarvisColors {
-    val Background = Color(0xFF070B14)
-    val BackgroundSecondary = Color(0xFF0D1422)
-    val CardSurface = Color(0xCC111A2E)       // Translucent dark navy glass
-    val CardSurfaceSolid = Color(0xFF101829)
-    val GlassSurface = Color(0x99142038)
-    val GlassElevated = Color(0xE6152238)
+    val Background = Color(0xFF040711)
+    val BackgroundSecondary = Color(0xFF0A1022)
+    val CardSurface = Color(0xD80D1529)       // Deep translucent navy glass
+    val CardSurfaceSolid = Color(0xFF0E162B)
+    val GlassSurface = Color(0xAA121C36)
+    val GlassElevated = Color(0xE6141F3A)
 
     val Cyan = Color(0xFF00E5FF)
     val ElectricBlue = Color(0xFF2979FF)
-    val Violet = Color(0xFF7865FF)
-    val Mint = Color(0xFF35F2C5)
-    val Amber = Color(0xFFFFB454)
+    val Violet = Color(0xFF8B5CF6)
+    val PurpleBright = Color(0xFFA855F7)
+    val PurpleDeep = Color(0xFF5B21B6)
+    val Mint = Color(0xFF22E5A8)
+    val Amber = Color(0xFFFFA834)
     val Coral = Color(0xFFFF5C77)
 
     val TextPrimary = Color(0xFFF5F8FF)
-    val TextSecondary = Color(0xFF91A0B7)
-    val TextTertiary = Color(0xFF63738D)
+    val TextSecondary = Color(0xFF94A3B8)
+    val TextTertiary = Color(0xFF64748B)
 
-    val BorderSubtle = Color(0x2891A0B7)
-    val BorderGlowCyan = Color(0x5500E5FF)
-    val BorderGlowViolet = Color(0x4D7865FF)
-    val BorderGlowAmber = Color(0x66FFB454)
+    val BorderSubtle = Color(0x2E94A3B8)
+    val BorderGlowCyan = Color(0x6600E5FF)
+    val BorderGlowViolet = Color(0x668B5CF6)
+    val BorderGlowAmber = Color(0x66FFA834)
     val BorderGlowCoral = Color(0x66FF5C77)
 }
 
 private val JarvisDarkScheme = darkColorScheme(
     primary = JarvisColors.Cyan,
-    onPrimary = Color(0xFF04101B),
+    onPrimary = Color(0xFF03101A),
     primaryContainer = Color(0xFF0C2A3B),
     onPrimaryContainer = Color(0xFFC4F7FF),
     secondary = JarvisColors.Violet,
     onSecondary = Color(0xFFF5F8FF),
-    secondaryContainer = Color(0xFF1D1B3F),
-    onSecondaryContainer = Color(0xFFDDD8FF),
+    secondaryContainer = Color(0xFF23194D),
+    onSecondaryContainer = Color(0xFFE9D8FD),
     tertiary = JarvisColors.Amber,
     onTertiary = Color(0xFF211400),
     tertiaryContainer = Color(0xFF33230C),
@@ -63,10 +64,10 @@ private val JarvisDarkScheme = darkColorScheme(
     surfaceVariant = JarvisColors.CardSurfaceSolid,
     onSurfaceVariant = JarvisColors.TextSecondary,
     surfaceContainer = JarvisColors.BackgroundSecondary,
-    surfaceContainerHigh = Color(0xFF131D31),
-    surfaceContainerHighest = Color(0xFF1A2640),
-    outline = Color(0xFF293852),
-    outlineVariant = Color(0xFF1B273D),
+    surfaceContainerHigh = Color(0xFF121C33),
+    surfaceContainerHighest = Color(0xFF1A2542),
+    outline = Color(0xFF293856),
+    outlineVariant = Color(0xFF1A253D),
     error = JarvisColors.Coral,
     onError = Color(0xFF2B060D),
     errorContainer = Color(0xFF3A121C),
@@ -75,16 +76,16 @@ private val JarvisDarkScheme = darkColorScheme(
 
 private val JarvisTypography = Typography(
     displaySmall = TextStyle(
-        fontSize = 30.sp,
-        lineHeight = 36.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.6).sp,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = (-0.4).sp,
     ),
     headlineSmall = TextStyle(
         fontSize = 24.sp,
         lineHeight = 30.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.3).sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = (-0.2).sp,
     ),
     titleLarge = TextStyle(
         fontSize = 19.sp,
@@ -95,13 +96,13 @@ private val JarvisTypography = Typography(
     titleMedium = TextStyle(
         fontSize = 15.5.sp,
         lineHeight = 22.sp,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
     ),
     titleSmall = TextStyle(
         fontSize = 11.5.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.4.sp,
+        letterSpacing = 1.3.sp,
     ),
     bodyLarge = TextStyle(
         fontSize = 15.5.sp,
@@ -128,23 +129,23 @@ private val JarvisTypography = Typography(
         fontSize = 11.5.sp,
         lineHeight = 15.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.5.sp,
+        letterSpacing = 0.4.sp,
     ),
     labelSmall = TextStyle(
         fontSize = 10.5.sp,
         lineHeight = 14.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = 0.6.sp,
+        letterSpacing = 0.5.sp,
     ),
 )
 
 private val JarvisShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(14.dp),
     medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(28.dp),
 )
 
-/** Premium futuristic dark theme for the JARVIS holographic assistant interface. */
+/** Premium futuristic dark neon theme for JARVIS. */
 @Composable
 fun ShilexTheme(content: @Composable () -> Unit) {
     MaterialTheme(
